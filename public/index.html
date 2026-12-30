@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Splendor — wyslucha.com/splendor</title>
+  <meta name="description" content="Zagraj w Splendor w przeglądarce przeciwko komputerowym rywalom. Pełne zasady gry planszowej: klejnoty, karty rozwoju, rezerwacje i arystokraci." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,24 32,60 6,24' fill='%23d9a432' stroke='%23f5d78e' stroke-width='3'/%3E%3Cpolygon points='32,4 44,24 32,60 20,24' fill='%23f2c96b' opacity='0.55'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <a href="https://wyslucha.com/" class="brand-home" title="wyslucha.com">←</a>
+        <div class="brand-text">
+          <h1 id="app-title">Splendor</h1>
+          <span id="app-subtitle" class="brand-subtitle">Renesansowy handel klejnotami</span>
+        </div>
+      </div>
+
+      <div class="turn-status" aria-live="polite">
+        <span id="round-badge" class="pill pill-muted">Runda 1</span>
+        <span id="turn-badge" class="pill pill-active">Twoja tura</span>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Menu gry">
+        <button id="btn-new-game" type="button" class="btn btn-primary">Nowa gra</button>
+        <button id="btn-rules" type="button" class="btn btn-ghost">Zasady</button>
+        <button id="btn-stats" type="button" class="btn btn-ghost">Statystyki</button>
+        <button id="btn-sound" type="button" class="btn btn-ghost" aria-pressed="true">Dźwięk: Wł.</button>
+        <button id="btn-lang" type="button" class="btn btn-ghost">EN</button>
+      </nav>
+    </header>
+
+    <div id="final-round-banner" class="final-banner hidden" role="status"></div>
+
+    <main class="tabletop">
+      <section class="board-column" aria-label="Stół gry">
+        <section class="panel nobles-panel">
+          <div class="panel-header">
+            <h2 id="nobles-heading">Arystokraci</h2>
+          </div>
+          <div id="nobles-row" class="nobles-row"></div>
+        </section>
+
+        <section class="panel market-panel">
+          <div class="panel-header">
+            <h2 id="cards-heading">Karty rozwoju</h2>
+          </div>
+          <div id="market-grid" class="market-grid"></div>
+        </section>
+      </section>
+
+      <aside class="desk-column" aria-label="Panel gracza i skarbiec">
+        <section class="panel bank-panel">
+          <div class="panel-header">
+            <h2 id="bank-heading">Skarbiec klejnotów</h2>
+          </div>
+          <div id="bank-tokens" class="bank-tokens"></div>
+          <p id="bank-hint" class="bank-hint"></p>
+          <div class="bank-controls">
+            <button id="btn-take-gems" type="button" class="btn btn-primary" disabled>Weź wybrane klejnoty</button>
+            <button id="btn-clear-gems" type="button" class="btn btn-ghost" disabled>Wyczyść</button>
+          </div>
+        </section>
+
+        <section id="human-panel" class="panel player-panel human-panel"></section>
+
+        <section class="panel reserved-panel">
+          <div class="panel-header">
+            <h2 id="reserved-heading">Twoje zarezerwowane karty</h2>
+            <span id="reserved-count" class="panel-meta">0 / 3</span>
+          </div>
+          <div id="reserved-list" class="reserved-list"></div>
+        </section>
+
+        <section class="panel opponents-panel">
+          <div class="panel-header">
+            <h2 id="opponents-heading">Rywale</h2>
+          </div>
+          <div id="opponents-list" class="opponents-list"></div>
+        </section>
+
+        <section class="panel log-panel">
+          <div class="panel-header">
+            <h2 id="log-heading">Dziennik gry</h2>
+          </div>
+          <ol id="game-log" class="game-log"></ol>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- New Game Modal -->
+  <div id="modal-setup" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="setup-title">Nowa gra</h2>
+        <button id="btn-setup-close" type="button" class="icon-close" aria-label="Zamknij">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <span id="setup-players-label" class="form-label">Liczba graczy</span>
+          <div id="setup-players-group" class="segmented-group">
+            <button type="button" class="seg-btn active" data-players="2">2</button>
+            <button type="button" class="seg-btn" data-players="3">3</button>
+            <button type="button" class="seg-btn" data-players="4">4</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <span id="setup-diff-label" class="form-label">Poziom AI</span>
+          <div id="setup-diff-group" class="segmented-group">
+            <button type="button" class="seg-btn" data-diff="easy">Łatwy</button>
+            <button type="button" class="seg-btn active" data-diff="medium">Średni</button>
+            <button type="button" class="seg-btn" data-diff="hard">Trudny</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-setup-cancel" type="button" class="btn btn-ghost">Anuluj</button>
+        <button id="btn-setup-start" type="button" class="btn btn-primary">Rozpocznij grę</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discard Tokens Modal -->
+  <div id="modal-discard" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="discard-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="discard-title">Limit 10 żetonów</h2>
+      </div>
+      <div class="modal-body">
+        <p id="discard-prompt" class="modal-text"></p>
+        <div id="discard-grid" class="discard-grid"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-discard-confirm" type="button" class="btn btn-primary" disabled>Odrzuć wybrane</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Noble Choice Modal -->
+  <div id="modal-noble" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="noble-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="noble-modal-title">Wizyta Arystokraty</h2>
+      </div>
+      <div class="modal-body">
+        <p id="noble-modal-prompt" class="modal-text"></p>
+        <div id="noble-choice-list" class="noble-choice-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="modal-gameover" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="gameover-title">Koniec gry</h2>
+      </div>
+      <div class="modal-body">
+        <p id="gameover-summary" class="gameover-summary"></p>
+        <div id="gameover-standings" class="standings-table"></div>
+        <p id="gameover-tiebreak" class="modal-note"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-gameover-again" type="button" class="btn btn-primary">Zagraj ponownie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2 id="rules-title">Zasady</h2>
+        <button id="btn-rules-close" type="button" class="icon-close" aria-label="Zamknij">×</button>
+      </div>
+      <div id="rules-body" class="modal-body rules-body"></div>
+      <div class="modal-foot">
+        <button id="btn-rules-ok" type="button" class="btn btn-primary">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="modal-stats" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="stats-title">Statystyki</h2>
+        <button id="btn-stats-close" type="button" class="icon-close" aria-label="Zamknij">×</button>
+      </div>
+      <div id="stats-body" class="modal-body stats-grid"></div>
+      <div class="modal-foot">
+        <button id="btn-stats-reset" type="button" class="btn btn-ghost">Resetuj statystyki</button>
+        <button id="btn-stats-ok" type="button" class="btn btn-primary">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

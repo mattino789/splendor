@@ -1,0 +1,16 @@
+{
+  "name": "splendor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Splendor board game against AI opponents hosted at wyslucha.com/splendor/",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test worker/index.test.js test/splendor.test.js",
+    "test:worker": "node --test worker/index.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
